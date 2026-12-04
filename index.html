@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บันทึกการลางาน (Leave Log)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f6f9;
+      color: #1e293b;
+    }
+
+    .wrapper {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #0f172a;
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-danger {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #15803d;
+      min-height: 18px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .empty {
+      text-align: center;
+      color: #94a3b8;
+      padding: 24px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <div class="card">
+      <h1>บันทึกการลางาน</h1>
+      <p class="subtitle">กรอกข้อมูลการลา ระบบจะคำนวณจำนวนวันและเก็บประวัติไว้ในเบราว์เซอร์</p>
+
+      <form id="leaveForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="empName">ชื่อ - นามสกุล *</label>
+            <input type="text" id="empName" required placeholder="ระบุชื่อพนักงาน">
+          </div>
+
+          <div class="form-group">
+            <label for="department">แผนก / ฝ่าย *</label>
+            <input type="text" id="department" required placeholder="เช่น ฝ่ายปฏิบัติการ">
+          </div>
+
+          <div class="form-group">
+            <label for="leaveType">ประเภทการลา *</label>
+            <select id="leaveType" required>
+              <option value="">-- เลือกประเภทการลา --</option>
+              <option value="ลาป่วย">ลาป่วย</option>
+              <option value="ลากิจ">ลากิจ</option>
+              <option value="ลาพักร้อน">ลาพักร้อน</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="startDate">วันที่เริ่มลา *</label>
+            <input type="date" id="startDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="endDate">วันที่สิ้นสุด *</label>
+            <input type="date" id="endDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="daysCount">จำนวนวันลา (วัน) *</label>
+            <input type="number" id="daysCount" step="0.5" min="0.5" required placeholder="คำนวณอัตโนมัติ">
+          </div>
+
+          <div class="form-group full">
+            <label for="reason">เหตุผลการลา</label>
+            <textarea id="reason" rows="2" placeholder="ระบุรายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn-primary">บันทึกข้อมูล</button>
+          <button type="reset" class="btn-secondary">ล้างฟอร์ม</button>
+        </div>
+        <div id="statusMsg" class="msg"></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h1>ประวัติการลางานที่บันทึกไว้</h1>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ชื่อ-นามสกุล</th>
+              <th>แผนก</th>
+              <th>ประเภท</th>
+              <th>ช่วงวันที่ลา</th>
+              <th>จำนวนวัน</th>
+              <th>เหตุผล</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="leaveTableBody">
+            <tr>
+              <td colspan="7" class="empty">ยังไม่มีข้อมูลการลางาน</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'simple_leave_records_v1';
+    const form = document.getElementById('leaveForm');
+    const startDateInput = document.getElementById('startDate');
+    const endDateInput = document.getElementById('endDate');
+    const daysCountInput = document.getElementById('daysCount');
+    const tableBody = document.getElementById('leaveTableBody');
+    const statusMsg = document.getElementById('statusMsg');
+
+    function calculateDays() {
+      const start = startDateInput.value;
+      const end = endDateInput.value;
+      if (!start || !end) return;
+
+      const d1 = new Date(start + 'T00:00:00');
+      const d2 = new Date(end + 'T00:00:00');
+      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+
+      if (diff >= 1) {
+        daysCountInput.value = diff;
+      } else {
+        daysCountInput.value = '';
+      }
+    }
+
+    startDateInput.addEventListener('change', calculateDays);
+    endDateInput.addEventListener('change', calculateDays);
+
+    function getRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function renderTable() {
+      const records = getRecords();
+      if (records.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="7" class="empty">ยังไม่มีข้อมูลการลางาน</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = records.map((item, idx) => `
+        <tr>
+          <td>${escapeHtml(item.empName)}</td>
+          <td>${escapeHtml(item.department)}</td>
+          <td><span class="badge">${escapeHtml(item.leaveType)}</span></td>
+          <td>${escapeHtml(item.startDate)} ถึง ${escapeHtml(item.endDate)}</td>
+          <td>${escapeHtml(item.daysCount)} วัน</td>
+          <td>${escapeHtml(item.reason || '-')}</td>
+          <td><button type="button" class="btn-danger" onclick="deleteRecord(${idx})">ลบ</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function deleteRecord(index) {
+      const records = getRecords();
+      records.splice(index, 1);
+      saveRecords(records);
+      renderTable();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      if (endDateInput.value < startDateInput.value) {
+        statusMsg.style.color = '#b91c1c';
+        statusMsg.textContent = 'วันที่สิ้นสุดต้องไม่น้อยกว่าวันที่เริ่มลา';
+        return;
+      }
+
+      const newRecord = {
+        empName: document.getElementById('empName').value.trim(),
+        department: document.getElementById('department').value.trim(),
+        leaveType: document.getElementById('leaveType').value,
+        startDate: startDateInput.value,
+        endDate: endDateInput.value,
+        daysCount: daysCountInput.value,
+        reason: document.getElementById('reason').value.trim()
+      };
+
+      const records = getRecords();
+      records.unshift(newRecord);
+      saveRecords(records);
+      renderTable();
+
+      form.reset();
+      statusMsg.style.color = '#15803d';
+      statusMsg.textContent = 'บันทึกข้อมูลการลางานเรียบร้อยแล้ว';
+    });
+
+    renderTable();
+  </script>
+</body>
+</html>
